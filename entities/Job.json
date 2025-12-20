@@ -1,0 +1,79 @@
+{
+  "name": "Job",
+  "type": "object",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the business posting the job"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the company"
+    },
+    "job_title": {
+      "type": "string",
+      "description": "Job title"
+    },
+    "job_type": {
+      "type": "string",
+      "enum": [
+        "Full-time",
+        "Part-time",
+        "Contract",
+        "Temporary",
+        "Internship"
+      ],
+      "default": "Full-time",
+      "description": "Type of employment"
+    },
+    "location": {
+      "type": "string",
+      "description": "Job location"
+    },
+    "remote": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the position is remote"
+    },
+    "salary_range": {
+      "type": "string",
+      "description": "Salary range for the position"
+    },
+    "description": {
+      "type": "string",
+      "description": "Job description"
+    },
+    "requirements": {
+      "type": "string",
+      "description": "Job requirements and qualifications"
+    },
+    "benefits": {
+      "type": "string",
+      "description": "Benefits offered"
+    },
+    "application_url": {
+      "type": "string",
+      "description": "URL to apply for the job"
+    },
+    "application_email": {
+      "type": "string",
+      "description": "Email to send applications"
+    },
+    "expires_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When the job posting expires"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the job is actively accepting applications"
+    }
+  },
+  "required": [
+    "listing_id",
+    "company_name",
+    "job_title",
+    "description"
+  ]
+}

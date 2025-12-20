@@ -1,0 +1,85 @@
+{
+  "name": "Franchise",
+  "type": "object",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the business offering franchise"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the company"
+    },
+    "franchise_description": {
+      "type": "string",
+      "description": "Description of the franchise opportunity"
+    },
+    "franchise_fee": {
+      "type": "string",
+      "description": "Initial franchise fee"
+    },
+    "total_investment": {
+      "type": "string",
+      "description": "Total investment required"
+    },
+    "royalty_fee": {
+      "type": "string",
+      "description": "Ongoing royalty fee"
+    },
+    "minimum_net_worth": {
+      "type": "string",
+      "description": "Minimum net worth required"
+    },
+    "training_provided": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether training is provided"
+    },
+    "support_provided": {
+      "type": "string",
+      "description": "Types of support provided"
+    },
+    "territory_available": {
+      "type": "string",
+      "description": "Available territories"
+    },
+    "units_operating": {
+      "type": "number",
+      "description": "Number of units currently operating"
+    },
+    "year_founded": {
+      "type": "number",
+      "description": "Year the company was founded"
+    },
+    "franchising_since": {
+      "type": "number",
+      "description": "Year started franchising"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Franchise contact person"
+    },
+    "contact_email": {
+      "type": "string",
+      "description": "Contact email for franchise inquiries"
+    },
+    "contact_phone": {
+      "type": "string",
+      "description": "Contact phone for franchise inquiries"
+    },
+    "brochure_url": {
+      "type": "string",
+      "description": "URL to franchise brochure"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether franchise opportunity is active"
+    }
+  },
+  "required": [
+    "listing_id",
+    "company_name",
+    "franchise_description"
+  ]
+}

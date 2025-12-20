@@ -1,0 +1,78 @@
+{
+  "name": "Coupon",
+  "type": "object",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the listing offering the coupon"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the company offering the coupon"
+    },
+    "title": {
+      "type": "string",
+      "description": "Coupon title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the offer"
+    },
+    "discount_type": {
+      "type": "string",
+      "enum": [
+        "percentage",
+        "fixed_amount",
+        "buy_one_get_one",
+        "free_service"
+      ],
+      "description": "Type of discount"
+    },
+    "discount_value": {
+      "type": "string",
+      "description": "Discount value (e.g., '20%', '$50', 'BOGO')"
+    },
+    "code": {
+      "type": "string",
+      "description": "Coupon code if applicable"
+    },
+    "website_url": {
+      "type": "string",
+      "description": "Website where the coupon can be used"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Image for the coupon"
+    },
+    "expiry_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When the coupon expires"
+    },
+    "terms_conditions": {
+      "type": "string",
+      "description": "Terms and conditions of the coupon"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the coupon is currently active"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "local",
+        "national"
+      ],
+      "default": "local",
+      "description": "Whether the coupon is local or national"
+    }
+  },
+  "required": [
+    "listing_id",
+    "company_name",
+    "title",
+    "discount_type",
+    "discount_value"
+  ]
+}

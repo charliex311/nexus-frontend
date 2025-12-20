@@ -1,0 +1,134 @@
+{
+  "name": "Lead",
+  "type": "object",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the business receiving the lead"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the company"
+    },
+    "customer_name": {
+      "type": "string",
+      "description": "Name of the customer requesting service"
+    },
+    "customer_email": {
+      "type": "string",
+      "description": "Email of the customer"
+    },
+    "customer_phone": {
+      "type": "string",
+      "description": "Phone number of the customer"
+    },
+    "service_type": {
+      "type": "string",
+      "description": "Type of service requested"
+    },
+    "business_type": {
+      "type": "string",
+      "description": "Business type for the service"
+    },
+    "project_description": {
+      "type": "string",
+      "description": "Detailed description of the project/service needed"
+    },
+    "timeline": {
+      "type": "string",
+      "description": "When the customer needs the service"
+    },
+    "budget_range": {
+      "type": "string",
+      "description": "Customer's budget range"
+    },
+    "location": {
+      "type": "string",
+      "description": "Service location"
+    },
+    "selected_provider_id": {
+      "type": "string",
+      "description": "ID of provider selected by customer"
+    },
+    "available_providers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of provider IDs shown to customer"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "provider_selected",
+        "accepted",
+        "declined",
+        "completed"
+      ],
+      "default": "pending",
+      "description": "Status of the lead"
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "charged",
+        "refunded",
+        "completed"
+      ],
+      "default": "charged",
+      "description": "Payment status of the $5 customer charge"
+    },
+    "provider_charge_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "charged"
+      ],
+      "default": "pending",
+      "description": "Status of the $5 provider charge"
+    },
+    "customer_charge_amount": {
+      "type": "number",
+      "default": 5,
+      "description": "Amount charged to customer ($5)"
+    },
+    "provider_charge_amount": {
+      "type": "number",
+      "default": 5,
+      "description": "Amount to charge provider if accepted ($5)"
+    },
+    "response_deadline": {
+      "type": "string",
+      "format": "date-time",
+      "description": "8-hour deadline for provider response"
+    },
+    "accepted_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the lead was accepted"
+    },
+    "declined_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the lead was declined"
+    },
+    "decline_reason": {
+      "type": "string",
+      "description": "Reason for declining the lead"
+    },
+    "contacts_exchanged": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether contact info has been exchanged"
+    }
+  },
+  "required": [
+    "listing_id",
+    "company_name",
+    "customer_name",
+    "customer_email",
+    "service_type",
+    "project_description"
+  ]
+}

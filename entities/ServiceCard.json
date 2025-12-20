@@ -1,0 +1,62 @@
+{
+  "name": "ServiceCard",
+  "type": "object",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the business"
+    },
+    "customer_id": {
+      "type": "string",
+      "description": "ID of the customer"
+    },
+    "customer_name": {
+      "type": "string",
+      "description": "Name of the customer"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the business"
+    },
+    "arrival_time": {
+      "type": "string",
+      "description": "Time of arrival"
+    },
+    "work_description": {
+      "type": "string",
+      "description": "Work to be done"
+    },
+    "materials_used": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of materials used"
+    },
+    "estimated_completion": {
+      "type": "string",
+      "description": "Estimated time to complete"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "in_progress",
+        "completed"
+      ],
+      "default": "scheduled",
+      "description": "Status of the service"
+    },
+    "sent_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the service card was sent"
+    }
+  },
+  "required": [
+    "listing_id",
+    "customer_id",
+    "customer_name",
+    "work_description"
+  ]
+}

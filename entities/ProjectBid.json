@@ -1,0 +1,74 @@
+{
+  "name": "ProjectBid",
+  "type": "object",
+  "properties": {
+    "user_project_id": {
+      "type": "string",
+      "description": "ID of the user's project being bid on"
+    },
+    "project_title": {
+      "type": "string",
+      "description": "Title of the project"
+    },
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the business submitting bid"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the company"
+    },
+    "provider_email": {
+      "type": "string",
+      "description": "Email of the service provider"
+    },
+    "bid_amount": {
+      "type": "number",
+      "description": "Proposed bid amount for the project"
+    },
+    "proposal": {
+      "type": "string",
+      "description": "Detailed proposal/message"
+    },
+    "estimated_timeline": {
+      "type": "string",
+      "description": "Estimated time to complete"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "awarded",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Status of the bid"
+    },
+    "bid_fee_paid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether $10 bid fee has been paid"
+    },
+    "bid_fee_status": {
+      "type": "string",
+      "enum": [
+        "charged",
+        "refunded",
+        "kept"
+      ],
+      "default": "charged",
+      "description": "Status of the $10 bid fee"
+    },
+    "customer_email": {
+      "type": "string",
+      "description": "Email of the customer who created the project"
+    }
+  },
+  "required": [
+    "user_project_id",
+    "project_title",
+    "listing_id",
+    "company_name",
+    "provider_email"
+  ]
+}

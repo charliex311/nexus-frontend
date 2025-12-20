@@ -1,0 +1,51 @@
+{
+  "name": "Message",
+  "type": "object",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the listing/business receiving the message"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the company receiving the message"
+    },
+    "sender_name": {
+      "type": "string",
+      "description": "Name of the person sending the message"
+    },
+    "sender_email": {
+      "type": "string",
+      "description": "Email of the sender"
+    },
+    "sender_phone": {
+      "type": "string",
+      "description": "Phone number of the sender"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Message subject"
+    },
+    "message": {
+      "type": "string",
+      "description": "Message content"
+    },
+    "read": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the message has been read"
+    },
+    "replied": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the business has replied"
+    }
+  },
+  "required": [
+    "listing_id",
+    "company_name",
+    "sender_name",
+    "sender_email",
+    "message"
+  ]
+}

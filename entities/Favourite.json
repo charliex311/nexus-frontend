@@ -1,0 +1,26 @@
+{
+  "name": "Favorite",
+  "type": "object",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the listing being favorited"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the company being favorited"
+    },
+    "category": {
+      "type": "string",
+      "description": "Category of the business"
+    },
+    "logo_url": {
+      "type": "string",
+      "description": "Logo of the business"
+    }
+  },
+  "required": [
+    "listing_id",
+    "company_name"
+  ]
+}

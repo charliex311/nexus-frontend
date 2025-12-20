@@ -1,0 +1,110 @@
+{
+  "name": "UserProject",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the base project template"
+    },
+    "project_title": {
+      "type": "string",
+      "description": "Title of the project"
+    },
+    "project_icon": {
+      "type": "string",
+      "description": "Icon/emoji for the project"
+    },
+    "customer_name": {
+      "type": "string",
+      "description": "Name of the customer"
+    },
+    "customer_email": {
+      "type": "string",
+      "description": "Email of the customer"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Personal notes about the project"
+    },
+    "checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "description": "Checklist of items needed"
+    },
+    "saved_providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "listing_id": {
+            "type": "string"
+          },
+          "company_name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "logo_url": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Service providers saved for this project"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planning",
+        "active",
+        "completed"
+      ],
+      "default": "planning",
+      "description": "Status of the project"
+    },
+    "posted_to_local": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether project is posted to local projects for bidding"
+    },
+    "budget": {
+      "type": "string",
+      "description": "Budget range for the project"
+    },
+    "timeline": {
+      "type": "string",
+      "description": "Desired timeline for completion"
+    },
+    "location": {
+      "type": "string",
+      "description": "Project location"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed project description"
+    },
+    "winning_bid_id": {
+      "type": "string",
+      "description": "ID of the winning bid if awarded"
+    },
+    "awarded_to": {
+      "type": "string",
+      "description": "Company name of awarded provider"
+    }
+  },
+  "required": [
+    "project_id",
+    "project_title",
+    "customer_email"
+  ]
+}

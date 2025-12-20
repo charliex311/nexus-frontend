@@ -1,0 +1,90 @@
+{
+  "name": "Project",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Project name"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-friendly version of title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Brief description of the project"
+    },
+    "overview": {
+      "type": "string",
+      "description": "Detailed project overview and goals"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Emoji or icon for the project"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Featured image for the project"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Step-by-step guide to get started"
+    },
+    "business_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Relevant business types from directory"
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Relevant business categories"
+    },
+    "suggested_services": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Suggested products and services needed"
+    },
+    "local_tips": {
+      "type": "string",
+      "description": "Region-friendly tips and resources"
+    },
+    "estimated_cost": {
+      "type": "string",
+      "description": "Estimated cost range"
+    },
+    "estimated_time": {
+      "type": "string",
+      "description": "Estimated time to complete"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "Easy",
+        "Moderate",
+        "Advanced"
+      ],
+      "description": "Project difficulty level"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the project is active"
+    }
+  },
+  "required": [
+    "title",
+    "description",
+    "business_types",
+    "categories"
+  ]
+}

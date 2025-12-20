@@ -1,0 +1,73 @@
+{
+  "name": "Customer",
+  "type": "object",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the business this customer belongs to"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the business"
+    },
+    "customer_name": {
+      "type": "string",
+      "description": "Name of the customer"
+    },
+    "customer_email": {
+      "type": "string",
+      "description": "Email of the customer"
+    },
+    "customer_phone": {
+      "type": "string",
+      "description": "Phone number of the customer"
+    },
+    "customer_address": {
+      "type": "string",
+      "description": "Customer's address"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "service_request",
+        "manual",
+        "referral"
+      ],
+      "default": "manual",
+      "description": "How the customer was acquired"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "past",
+        "pending"
+      ],
+      "default": "pending",
+      "description": "Customer status"
+    },
+    "lead_id": {
+      "type": "string",
+      "description": "Associated lead ID if from service request"
+    },
+    "total_spent": {
+      "type": "number",
+      "default": 0,
+      "description": "Total amount spent by customer"
+    },
+    "jobs_completed": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of jobs completed"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Internal notes about customer"
+    }
+  },
+  "required": [
+    "listing_id",
+    "company_name",
+    "customer_name"
+  ]
+}

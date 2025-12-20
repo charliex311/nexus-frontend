@@ -1,0 +1,55 @@
+{
+  "name": "BlogPost",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of the blog post"
+    },
+    "content": {
+      "type": "string",
+      "description": "Full content of the blog post"
+    },
+    "excerpt": {
+      "type": "string",
+      "description": "Short excerpt or summary"
+    },
+    "featured_image": {
+      "type": "string",
+      "description": "URL to featured image"
+    },
+    "author_company": {
+      "type": "string",
+      "description": "Name of the company that authored the post"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Name of the author"
+    },
+    "category": {
+      "type": "string",
+      "description": "Blog post category"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags for the blog post"
+    },
+    "published": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the post is published"
+    },
+    "published_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the post was published"
+    }
+  },
+  "required": [
+    "title",
+    "content"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "name": "Transaction",
+  "type": "object",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the business"
+    },
+    "customer_id": {
+      "type": "string",
+      "description": "ID of the customer"
+    },
+    "lead_id": {
+      "type": "string",
+      "description": "Associated lead ID"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Name of the business"
+    },
+    "customer_name": {
+      "type": "string",
+      "description": "Name of the customer"
+    },
+    "service_description": {
+      "type": "string",
+      "description": "Description of service provided"
+    },
+    "total_amount": {
+      "type": "number",
+      "description": "Total transaction amount"
+    },
+    "platform_fee": {
+      "type": "number",
+      "description": "PlentyFlow fee (3% for $500+)"
+    },
+    "provider_payout": {
+      "type": "number",
+      "description": "Amount provider receives"
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "paid",
+        "completed",
+        "refunded"
+      ],
+      "default": "pending",
+      "description": "Payment status"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "full",
+        "split_2",
+        "split_3"
+      ],
+      "default": "full",
+      "description": "Payment split method"
+    },
+    "payments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "paid_date": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Split payment tracking"
+    },
+    "provider_confirmed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Provider confirmed job completion"
+    },
+    "customer_confirmed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Customer confirmed job completion"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When job was completed"
+    },
+    "payout_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "processing",
+        "paid"
+      ],
+      "default": "pending",
+      "description": "Provider payout status"
+    },
+    "payout_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When provider was paid out"
+    }
+  },
+  "required": [
+    "listing_id",
+    "customer_id",
+    "customer_name",
+    "total_amount"
+  ]
+}
