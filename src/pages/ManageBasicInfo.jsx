@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import listingService from "@/services/listingService";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { ArrowLeft, Info, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,9 @@ const PAYMENT_METHODS = [
 export default function ManageBasicInfo() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [listingId, setListingId] = useState(null);
+  const [searchParams] = useSearchParams();
+  const listingId = searchParams.get('id');
+  
   const [formData, setFormData] = useState({
     company_name: "",
     tagline: "",
@@ -45,48 +47,81 @@ export default function ManageBasicInfo() {
     accepts_donations: false
   });
 
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const id = urlParams.get('id');
-    setListingId(id);
-  }, []);
+  console.log('=== ManageBasicInfo - Current listingId from URL:', listingId);
 
-  const { data: listing, isLoading } = useQuery({
+  const { data: listing, isLoading, error } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
-      const found = listings.find(l => l.id === listingId);
-      if (found) {
-        setFormData({
-          company_name: found.company_name || "",
-          tagline: found.tagline || "",
-          phone: found.phone || "",
-          email: found.email || "",
-          website: found.website || "",
-          address: found.address || "",
-          city: found.city || "",
-          state: found.state || "",
-          country: found.country || "USA",
-          description: found.description || "",
-          mission_statement: found.mission_statement || "",
-          seo_keywords: found.seo_keywords || "",
-          year_established: found.year_established || "",
-          hours: found.hours || "",
-          payment_methods: found.payment_methods || [],
-          accepts_volunteers: found.accepts_volunteers || false,
-          accepts_donations: found.accepts_donations || false
-        });
+      console.log('=== Starting fetch for listing ID:', listingId);
+      const response = await listingService.get(listingId);
+      console.log('=== Listing API Response:', response);
+      
+      if (response.success && response.data) {
+        return response.data;
       }
-      return found;
+      console.error('=== Failed to load listing:', response);
+      return null;
     },
     enabled: !!listingId,
+    refetchOnMount: 'always',
+    staleTime: 0,
   });
 
+  // Populate form data when listing is loaded
+  useEffect(() => {
+    if (listing) {
+      console.log('=== Populating form data with listing:', listing);
+      setFormData({
+        company_name: listing.company_name || "",
+        tagline: listing.tagline || "",
+        phone: listing.phone || "",
+        email: listing.email || "",
+        website: listing.website || "",
+        address: listing.address || "",
+        city: listing.city || "",
+        state: listing.state || "",
+        country: listing.country || "USA",
+        description: listing.description || "",
+        mission_statement: listing.mission_statement || "",
+        seo_keywords: listing.seo_keywords || "",
+        year_established: listing.year_established || "",
+        hours: listing.hours || "",
+        payment_methods: listing.payment_methods || [],
+        accepts_volunteers: listing.accepts_volunteers || false,
+        accepts_donations: listing.accepts_donations || false
+      });
+    }
+  }, [listing]);
+
+  console.log('=== Current listing data:', listing);
+  console.log('=== Current form data:', formData);
+  console.log('=== Is loading?', isLoading);
+  console.log('=== Error?', error);
+
   const updateListingMutation = useMutation({
-    mutationFn: (data) => base44.entities.Listing.update(listingId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['listing', listingId] });
-      navigate(createPageUrl(`ManageListing?id=${listingId}`));
+    mutationFn: async (data) => {
+      console.log('=== Updating listing ID:', listingId);
+      console.log('=== Update data:', data);
+      const response = await listingService.update(listingId, data);
+      console.log('=== Update response:', response);
+      if (!response.success) {
+        throw new Error(response.message || 'Failed to update listing');
+      }
+      return response;
+    },
+    onSuccess: async (response) => {
+      console.log('=== Update successful:', response);
+      // Invalidate and wait for refetch before navigating
+      await queryClient.invalidateQueries({ queryKey: ['listing', listingId] });
+      await queryClient.refetchQueries({ queryKey: ['listing', listingId] });
+      // Small delay to ensure cache is updated
+      setTimeout(() => {
+        navigate(createPageUrl(`ManageListing?id=${listingId}`));
+      }, 100);
+    },
+    onError: (error) => {
+      console.error('=== Update error:', error);
+      alert(error.message || 'Failed to update listing. Please try again.');
     },
   });
 
@@ -111,10 +146,16 @@ export default function ManageBasicInfo() {
     updateListingMutation.mutate(formData);
   };
 
-  if (isLoading) {
+  if (isLoading || !listing) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--md-primary)' }} />
+      <div className="fixed inset-0 bg-white bg-opacity-95 flex flex-col items-center justify-center z-50">
+        <Loader2 className="w-12 h-12 animate-spin mb-4" style={{ color: 'var(--md-primary)' }} />
+        <p className="text-lg font-medium" style={{ color: 'var(--md-text-primary)' }}>
+          Loading information...
+        </p>
+        <p className="text-sm mt-2" style={{ color: 'var(--md-text-secondary)' }}>
+          Please wait while we fetch your listing details
+        </p>
       </div>
     );
   }

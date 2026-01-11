@@ -4,23 +4,13 @@
   "properties": {
     "user_project_id": {
       "type": "string",
-      "description": "ID of the user's project being bid on"
-    },
-    "project_title": {
-      "type": "string",
-      "description": "Title of the project"
+      "description": "ID of the user's project being bid on",
+      "_normalized": "Foreign key to user_projects table. Project title comes from user_project."
     },
     "listing_id": {
       "type": "string",
-      "description": "ID of the business submitting bid"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the company"
-    },
-    "provider_email": {
-      "type": "string",
-      "description": "Email of the service provider"
+      "description": "ID of the business submitting bid",
+      "_normalized": "Foreign key to listings table. Company name and provider email come from listing."
     },
     "bid_amount": {
       "type": "number",
@@ -58,17 +48,10 @@
       ],
       "default": "charged",
       "description": "Status of the $10 bid fee"
-    },
-    "customer_email": {
-      "type": "string",
-      "description": "Email of the customer who created the project"
     }
   },
   "required": [
     "user_project_id",
-    "project_title",
-    "listing_id",
-    "company_name",
-    "provider_email"
+    "listing_id"
   ]
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -20,11 +21,15 @@ export default function MyContractors() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const userData = await base44.auth.me();
-        setUser(userData);
+        const response = await authService.me();
+        if (response.success && response.data) {
+          setUser(response.data);
+        } else {
+          window.location.href = '/Login';
+        }
       } catch (error) {
         console.log("User not logged in");
-        base44.auth.redirectToLogin();
+        window.location.href = '/Login';
       }
     };
     loadUser();

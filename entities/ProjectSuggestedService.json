@@ -1,0 +1,23 @@
+{
+  "name": "ProjectSuggestedService",
+  "type": "object",
+  "description": "Normalized table for project suggested services",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the project"
+    },
+    "service_name": {
+      "type": "string",
+      "description": "Name of the suggested product/service"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of why this service is suggested"
+    }
+  },
+  "required": [
+    "project_id",
+    "service_name"
+  ]
+}

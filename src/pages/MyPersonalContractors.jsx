@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -14,8 +15,10 @@ export default function MyPersonalContractors({ embedded = false }) {
 
   useEffect(() => {
     const loadUser = async () => {
-      const userData = await base44.auth.me();
-      setUser(userData);
+      const response = await authService.me();
+      if (response.success && response.data) {
+        setUser(response.data);
+      }
     };
     loadUser();
   }, []);

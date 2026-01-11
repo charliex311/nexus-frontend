@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { fileUploadService } from "@/services/integrations";
+import { blogPostAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -47,7 +48,8 @@ export default function EditBlogPost() {
   const { data: post, isLoading } = useQuery({
     queryKey: ['blog-post', postId],
     queryFn: async () => {
-      const posts = await base44.entities.BlogPost.list();
+      const response = await blogPostAPI.list();
+      const posts = response.data || response;
       const found = posts.find(p => p.id === postId);
       if (found) {
         setFormData({
@@ -68,7 +70,7 @@ export default function EditBlogPost() {
   });
 
   const updatePostMutation = useMutation({
-    mutationFn: (data) => base44.entities.BlogPost.update(postId, data),
+    mutationFn: (data) => blogPostAPI.update(postId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['blog-post', postId] });
       navigate(-1);
@@ -80,8 +82,12 @@ export default function EditBlogPost() {
     if (!file) return;
 
     setUploading(true);
-    const result = await base44.integrations.Core.UploadFile({ file });
-    setFormData({ ...formData, featured_image: result.file_url });
+    try {
+      const result = await fileUploadService.uploadPublic(file);
+      setFormData({ ...formData, featured_image: result.file_url });
+    } catch (error) {
+      alert('Failed to upload image. Please try again.');
+    }
     setUploading(false);
   };
 

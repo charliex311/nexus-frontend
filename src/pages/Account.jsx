@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { User, Mail, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,14 +13,20 @@ export default function Account() {
   const { data: user, isLoading } = useQuery({
     queryKey: ['current-user'],
     queryFn: async () => {
-      const userData = await base44.auth.me();
-      setFullName(userData.full_name || "");
+      const userData = await authService.me();
+      setFullName(userData.full_name || userData.name || "");
       return userData;
     },
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: (data) => base44.auth.updateMe(data),
+    mutationFn: async (data) => {
+      const response = await authService.updateMe({ name: data.full_name });
+      if (!response.success) {
+        throw new Error(response.message || "Failed to update profile");
+      }
+      return response.data;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['current-user'] });
       setIsEditing(false);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
+import { fileUploadService } from "@/services/integrations";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -50,10 +51,10 @@ export default function CreateYardSale() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const userData = await base44.auth.me();
+        const userData = await authService.me();
         setUser(userData);
       } catch (error) {
-        base44.auth.redirectToLogin();
+        navigate(createPageUrl("Login"));
       }
     };
     loadUser();
@@ -78,13 +79,17 @@ export default function CreateYardSale() {
     const filesToUpload = files.slice(0, remainingSlots);
 
     setUploading(true);
-    const uploadPromises = filesToUpload.map(async (file) => {
-      const result = await base44.integrations.Core.UploadFile({ file });
-      return result.file_url;
-    });
+    try {
+      const uploadPromises = filesToUpload.map(async (file) => {
+        const result = await fileUploadService.uploadPublic(file);
+        return result.file_url;
+      });
 
-    const newImageUrls = await Promise.all(uploadPromises);
-    setNewItem({ ...newItem, images: [...newItem.images, ...newImageUrls] });
+      const newImageUrls = await Promise.all(uploadPromises);
+      setNewItem({ ...newItem, images: [...newItem.images, ...newImageUrls] });
+    } catch (error) {
+      alert('Failed to upload images. Please try again.');
+    }
     setUploading(false);
   };
 

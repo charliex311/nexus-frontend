@@ -4,19 +4,13 @@
   "properties": {
     "listing_id": {
       "type": "string",
-      "description": "ID of the business"
+      "description": "ID of the business",
+      "_normalized": "Foreign key to listings table. Company name comes from the listing."
     },
     "customer_id": {
       "type": "string",
-      "description": "ID of the customer"
-    },
-    "customer_name": {
-      "type": "string",
-      "description": "Name of the customer"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the business"
+      "description": "ID of the customer",
+      "_normalized": "Foreign key to customers table. Customer name and contact info come from the customer record."
     },
     "arrival_time": {
       "type": "string",
@@ -25,13 +19,6 @@
     "work_description": {
       "type": "string",
       "description": "Work to be done"
-    },
-    "materials_used": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "List of materials used"
     },
     "estimated_completion": {
       "type": "string",
@@ -56,7 +43,6 @@
   "required": [
     "listing_id",
     "customer_id",
-    "customer_name",
     "work_description"
   ]
 }

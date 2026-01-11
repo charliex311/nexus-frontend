@@ -4,11 +4,8 @@
   "properties": {
     "listing_id": {
       "type": "string",
-      "description": "ID of the business this customer belongs to"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the business"
+      "description": "ID of the business this customer belongs to",
+      "_normalized": "Foreign key to listings table. Company name comes from the listing."
     },
     "customer_name": {
       "type": "string",
@@ -67,7 +64,6 @@
   },
   "required": [
     "listing_id",
-    "company_name",
     "customer_name"
   ]
 }

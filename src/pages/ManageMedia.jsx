@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { fileUploadService } from "@/services/integrations";
+import { listingAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -29,8 +30,8 @@ export default function ManageMedia() {
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
-      const found = listings.find(l => l.id === listingId);
+      const response = await listingAPI.get(listingId);
+      const found = response.data || response;
       if (found) {
         setFormData({
           logo_url: found.logo_url || "",
@@ -45,7 +46,7 @@ export default function ManageMedia() {
   });
 
   const updateListingMutation = useMutation({
-    mutationFn: (data) => base44.entities.Listing.update(listingId, data),
+    mutationFn: (data) => listingAPI.update(listingId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['listing', listingId] });
       setShowSuccessMessage(true);
@@ -61,8 +62,12 @@ export default function ManageMedia() {
     if (!file) return;
 
     setUploading(true);
-    const result = await base44.integrations.Core.UploadFile({ file });
-    setFormData({ ...formData, logo_url: result.file_url });
+    try {
+      const result = await fileUploadService.uploadPublic(file);
+      setFormData({ ...formData, logo_url: result.file_url });
+    } catch (error) {
+      alert('Failed to upload logo. Please try again.');
+    }
     setUploading(false);
   };
 
@@ -74,16 +79,20 @@ export default function ManageMedia() {
     const filesToUpload = files.slice(0, remainingSlots);
 
     setUploading(true);
-    const uploadPromises = filesToUpload.map(file => 
-      base44.integrations.Core.UploadFile({ file })
-    );
-    const results = await Promise.all(uploadPromises);
-    const newImageUrls = results.map(r => r.file_url);
-    
-    setFormData({
-      ...formData,
-      images: [...formData.images, ...newImageUrls]
-    });
+    try {
+      const uploadPromises = filesToUpload.map(file => 
+        fileUploadService.uploadPublic(file)
+      );
+      const results = await Promise.all(uploadPromises);
+      const newImageUrls = results.map(r => r.file_url);
+      
+      setFormData({
+        ...formData,
+        images: [...formData.images, ...newImageUrls]
+      });
+    } catch (error) {
+      alert('Failed to upload images. Please try again.');
+    }
     setUploading(false);
   };
 
@@ -99,29 +108,33 @@ export default function ManageMedia() {
     if (!file) return;
 
     setUploading(true);
-    const result = await base44.integrations.Core.UploadFile({ file });
-    
-    const newBeforeAfter = [...formData.before_after_images];
-    if (newBeforeAfter.length === 0) {
-      newBeforeAfter.push({ before: "", after: "", description: "" });
+    try {
+      const result = await fileUploadService.uploadPublic(file);
+      
+      const newBeforeAfter = [...formData.before_after_images];
+      if (newBeforeAfter.length === 0) {
+        newBeforeAfter.push({ before: "", after: "", description: "" });
+      }
+      
+      // Find the first incomplete pair or create a new one
+      let targetIndex = newBeforeAfter.findIndex(pair => 
+        (type === 'before' && !pair.before) || (type === 'after' && !pair.after)
+      );
+      
+      if (targetIndex === -1) {
+        targetIndex = newBeforeAfter.length;
+        newBeforeAfter.push({ before: "", after: "", description: "" });
+      }
+      
+      newBeforeAfter[targetIndex][type] = result.file_url;
+      
+      setFormData({
+        ...formData,
+        before_after_images: newBeforeAfter
+      });
+    } catch (error) {
+      alert('Failed to upload before/after image. Please try again.');
     }
-    
-    // Find the first incomplete pair or create a new one
-    let targetIndex = newBeforeAfter.findIndex(pair => 
-      (type === 'before' && !pair.before) || (type === 'after' && !pair.after)
-    );
-    
-    if (targetIndex === -1) {
-      targetIndex = newBeforeAfter.length;
-      newBeforeAfter.push({ before: "", after: "", description: "" });
-    }
-    
-    newBeforeAfter[targetIndex][type] = result.file_url;
-    
-    setFormData({
-      ...formData,
-      before_after_images: newBeforeAfter
-    });
     setUploading(false);
   };
 

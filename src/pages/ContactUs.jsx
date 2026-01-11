@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/components/localBase44";
+import { emailService } from "@/services/integrations";
 import { useMutation } from "@tanstack/react-query";
 import { Mail, Phone, MapPin, Send, CheckCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,18 +17,13 @@ export default function ContactUs() {
 
   const sendMessageMutation = useMutation({
     mutationFn: async (data) => {
-      await base44.integrations.Core.SendEmail({
-        to: "support@golocal.com",
-        subject: `Contact Form: ${data.subject}`,
-        body: `From: ${data.name} (${data.email})\n\nSubject: ${data.subject}\n\nMessage:\n${data.message}`
-      });
-      
-      // Send confirmation to user
-      await base44.integrations.Core.SendEmail({
-        to: data.email,
-        subject: "We received your message",
-        body: `Hi ${data.name},\n\nThank you for contacting Go Local. We've received your message and will get back to you as soon as possible.\n\nBest regards,\nGo Local Team`
-      });
+      // Send contact form email using templated email
+      await emailService.sendContactForm({
+        name: data.name,
+        email: data.email,
+        subject: data.subject,
+        message: data.message,
+      }, "support@golocal.com");
     },
     onSuccess: () => {
       setSubmitted(true);

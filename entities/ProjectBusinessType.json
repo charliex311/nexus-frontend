@@ -1,0 +1,19 @@
+{
+  "name": "ProjectBusinessType",
+  "type": "object",
+  "description": "Normalized table for project business types",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the project"
+    },
+    "business_type": {
+      "type": "string",
+      "description": "Business type relevant to this project"
+    }
+  },
+  "required": [
+    "project_id",
+    "business_type"
+  ]
+}

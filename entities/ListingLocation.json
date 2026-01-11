@@ -1,0 +1,41 @@
+{
+  "name": "ListingLocation",
+  "type": "object",
+  "description": "Normalized table for additional business locations",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the listing"
+    },
+    "address": {
+      "type": "string",
+      "description": "Street address"
+    },
+    "city": {
+      "type": "string",
+      "description": "City"
+    },
+    "state": {
+      "type": "string",
+      "description": "State"
+    },
+    "zip": {
+      "type": "string",
+      "description": "ZIP code"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Location phone number"
+    },
+    "is_primary": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this is the primary location"
+    }
+  },
+  "required": [
+    "listing_id",
+    "city",
+    "state"
+  ]
+}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
+import { fileUploadService } from "@/services/integrations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -24,11 +25,11 @@ export default function MyPersonalProfile({ embedded = false }) {
 
   useEffect(() => {
     const loadUser = async () => {
-      const userData = await base44.auth.me();
+      const userData = await authService.me();
       setUser(userData);
-      setProfilePic(userData.profile_pic || "");
+      setProfilePic(userData.profile_pic || userData.profile_picture || "");
       setContactInfo({
-        full_name: userData.full_name || "",
+        full_name: userData.full_name || userData.name || "",
         phone: userData.phone || "",
         address: userData.address || "",
         city: userData.city || "",
@@ -40,7 +41,13 @@ export default function MyPersonalProfile({ embedded = false }) {
   }, []);
 
   const updateProfileMutation = useMutation({
-    mutationFn: (data) => base44.auth.updateMe(data),
+    mutationFn: async (data) => {
+      const response = await authService.updateMe(data);
+      if (!response.success) {
+        throw new Error(response.message || "Failed to update profile");
+      }
+      return response.data;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['current-user'] });
       alert('Profile updated successfully!');
@@ -52,14 +59,25 @@ export default function MyPersonalProfile({ embedded = false }) {
     if (!file) return;
 
     setUploadingPic(true);
-    const result = await base44.integrations.Core.UploadFile({ file });
-    setProfilePic(result.file_url);
-    updateProfileMutation.mutate({ profile_pic: result.file_url });
+    try {
+      const result = await fileUploadService.uploadPublic(file);
+      setProfilePic(result.file_url);
+      updateProfileMutation.mutate({ profile_picture: result.file_url });
+    } catch (error) {
+      alert('Failed to upload profile picture. Please try again.');
+    }
     setUploadingPic(false);
   };
 
   const handleSaveContactInfo = () => {
-    updateProfileMutation.mutate(contactInfo);
+    updateProfileMutation.mutate({
+      name: contactInfo.full_name,
+      phone: contactInfo.phone,
+      address: contactInfo.address,
+      city: contactInfo.city,
+      state: contactInfo.state,
+      zip: contactInfo.zip
+    });
   };
 
   if (!user) {

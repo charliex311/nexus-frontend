@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
+import { fileUploadService } from "@/services/integrations";
+import { listingAPI, blogPostAPI } from "@/utils/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -40,11 +42,12 @@ export default function CreateBlogPost() {
 
   useEffect(() => {
     const loadUserAndListings = async () => {
-      const userData = await base44.auth.me();
+      const userData = await authService.me();
       setUser(userData);
-      setFormData(prev => ({ ...prev, author_name: userData.full_name || "" }));
+      setFormData(prev => ({ ...prev, author_name: userData.full_name || userData.name || "" }));
       
-      const listings = await base44.entities.Listing.filter({ created_by: userData.email });
+      const response = await listingAPI.filter({});
+      const listings = response.data || response || [];
       setMyListings(listings);
       
       if (listings.length === 1) {
@@ -55,7 +58,7 @@ export default function CreateBlogPost() {
   }, []);
 
   const createPostMutation = useMutation({
-    mutationFn: (data) => base44.entities.BlogPost.create(data),
+    mutationFn: (data) => blogPostAPI.create(data),
     onSuccess: (post) => {
       const urlParams = new URLSearchParams(window.location.search);
       const listingId = urlParams.get('listingId');
@@ -72,8 +75,12 @@ export default function CreateBlogPost() {
     if (!file) return;
 
     setUploading(true);
-    const result = await base44.integrations.Core.UploadFile({ file });
-    setFormData({ ...formData, featured_image: result.file_url });
+    try {
+      const result = await fileUploadService.uploadPublic(file);
+      setFormData({ ...formData, featured_image: result.file_url });
+    } catch (error) {
+      alert('Failed to upload image. Please try again.');
+    }
     setUploading(false);
   };
 

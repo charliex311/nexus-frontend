@@ -1,9 +1,10 @@
 
-import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useState, useEffect, useCallback } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Home, Building2, User, ChevronDown, UserCircle, Settings, HelpCircle, LogOut, Search, Briefcase } from "lucide-react";
-import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
+import { listingAPI } from "@/utils/api";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,20 +17,65 @@ import Footer from "@/components/Footer";
 
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
-  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+  const [user, setUser] = useState(() => {
+    // Initialize with cached user data immediately to prevent flash
+    return authService.getCachedUser();
+  });
   const [myBusinesses, setMyBusinesses] = useState([]);
   const [loadingBusinesses, setLoadingBusinesses] = useState(true);
+
+  // Function to refresh user data from cache or API
+  const refreshUserData = useCallback(() => {
+    const cachedUser = authService.getCachedUser();
+    if (cachedUser) {
+      setUser(cachedUser);
+    }
+  }, []);
 
   useEffect(() => {
     const loadUserAndBusinesses = async () => {
       try {
-        const userData = await base44.auth.me();
-        setUser(userData);
+        // Check if user is authenticated
+        if (!authService.isAuthenticatedLocal()) {
+          setUser(null);
+          setLoadingBusinesses(false);
+          return;
+        }
         
-        const listings = await base44.entities.Listing.filter({ created_by: userData.email });
-        setMyBusinesses(listings);
+        // Get user data - prefer fresh data from API
+        let userData = authService.getCachedUser();
+        
+        try {
+          // Try to get fresh user data from API
+          const freshUserData = await authService.me();
+          // Only update if we got valid user data
+          if (freshUserData && freshUserData.email) {
+            userData = freshUserData;
+          }
+        } catch (apiError) {
+          console.log("Could not fetch fresh user data, using cache:", apiError);
+        }
+        
+        // Only set user if we have valid data
+        if (userData && userData.email) {
+          setUser(userData);
+        }
+        
+        // Load user's businesses
+        if (userData?.email) {
+          try {
+            const response = await listingAPI.filter({});
+            const listings = response?.data || [];
+            setMyBusinesses(Array.isArray(listings) ? listings : []);
+          } catch (listingError) {
+            console.log("Could not load businesses:", listingError);
+            setMyBusinesses([]);
+          }
+        }
       } catch (error) {
-        console.log("Error loading user/businesses:", error);
+        console.log("Error in loadUserAndBusinesses:", error);
+        // Don't clear user on error - keep cached data
       } finally {
         setLoadingBusinesses(false);
       }
@@ -38,8 +84,28 @@ export default function Layout({ children, currentPageName }) {
     loadUserAndBusinesses();
   }, []);
 
-  const handleLogout = () => {
-    base44.auth.logout();
+  // Listen for user profile updates via custom event
+  useEffect(() => {
+    const handleUserUpdate = () => {
+      refreshUserData();
+    };
+    
+    // Listen for storage changes (when user data is updated in another tab or same tab)
+    window.addEventListener('storage', handleUserUpdate);
+    
+    // Listen for custom user-updated event
+    window.addEventListener('user-updated', handleUserUpdate);
+    
+    return () => {
+      window.removeEventListener('storage', handleUserUpdate);
+      window.removeEventListener('user-updated', handleUserUpdate);
+    };
+  }, [refreshUserData]);
+
+  const handleLogout = async () => {
+    await authService.logout();
+    setUser(null);
+    navigate("/Login");
   };
 
   return (
@@ -182,7 +248,7 @@ export default function Layout({ children, currentPageName }) {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-64 md-elevation-8 max-h-96 overflow-y-auto">
-                        {myBusinesses.map((business) => (
+                        {Array.isArray(myBusinesses) && myBusinesses.map((business) => (
                           <DropdownMenuItem 
                             key={business.id}
                             className="cursor-pointer py-3"
@@ -213,17 +279,62 @@ export default function Layout({ children, currentPageName }) {
               
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="md-ripple w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 md-transition">
-                    <User className="w-5 h-5" style={{ color: 'var(--md-text-secondary)' }} />
+                  <button className="md-ripple flex items-center gap-2 rounded-full px-2 py-1 hover:bg-gray-100 md-transition">
+                    {/* Profile Picture or Default Icon */}
+                    <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center md-elevation-1">
+                      {user?.profile_picture ? (
+                        <img 
+                          src={user.profile_picture} 
+                          alt={user?.full_name || user?.name || "User"} 
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <User className="w-5 h-5" style={{ color: 'var(--md-text-secondary)' }} />
+                      )}
+                    </div>
+                    {/* User Name (hidden on mobile) */}
+                    {user && (
+                      <span className="hidden md:block text-sm font-medium max-w-[120px] truncate" style={{ color: 'var(--md-text-primary)' }}>
+                        {user.full_name || user.name || 'User'}
+                      </span>
+                    )}
+                    <ChevronDown className="w-4 h-4 hidden md:block" style={{ color: 'var(--md-text-secondary)' }} />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56 md-elevation-8">
+                  {/* User Info Header */}
+                  {user && (
+                    <>
+                      <div className="px-3 py-3 border-b" style={{ borderColor: 'var(--md-divider)' }}>
+                        <div className="font-medium truncate" style={{ color: 'var(--md-text-primary)' }}>
+                          {user.full_name || user.name || 'User'}
+                        </div>
+                        <div className="text-sm truncate" style={{ color: 'var(--md-text-secondary)' }}>
+                          {user.email}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                  <DropdownMenuItem 
+                    className="cursor-pointer py-3"
+                    onClick={() => window.location.href = createPageUrl("ProfileSettings")}
+                  >
+                    <User className="w-4 h-4 mr-3" />
+                    <span>Profile Settings</span>
+                  </DropdownMenuItem>
                   <DropdownMenuItem 
                     className="cursor-pointer py-3"
                     onClick={() => window.location.href = createPageUrl("ProfileManagement")}
                   >
                     <Briefcase className="w-4 h-4 mr-3" />
                     <span>Account Management</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    className="cursor-pointer py-3"
+                    onClick={() => window.location.href = createPageUrl("MyListings")}
+                  >
+                    <Building2 className="w-4 h-4 mr-3" />
+                    <span>Manage Your Listings</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
@@ -256,13 +367,24 @@ export default function Layout({ children, currentPageName }) {
                     <span>Help</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem 
-                    className="cursor-pointer py-3 text-red-600 focus:text-red-600"
-                    onClick={handleLogout}
-                  >
-                    <LogOut className="w-4 h-4 mr-3" />
-                    <span>Logout</span>
-                  </DropdownMenuItem>
+                  {user ? (
+                    <DropdownMenuItem 
+                      className="cursor-pointer py-3 text-red-600 focus:text-red-600"
+                      onClick={handleLogout}
+                    >
+                      <LogOut className="w-4 h-4 mr-3" />
+                      <span>Logout</span>
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem 
+                      className="cursor-pointer py-3"
+                      onClick={() => window.location.href = createPageUrl("Login")}
+                      style={{ color: 'var(--md-primary)' }}
+                    >
+                      <User className="w-4 h-4 mr-3" />
+                      <span>Login / Sign Up</span>
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </nav>

@@ -4,7 +4,13 @@
   "properties": {
     "listing_id": {
       "type": "string",
-      "description": "ID of the listing being reviewed"
+      "description": "ID of the listing being reviewed",
+      "_normalized": "Foreign key to listings table. Company name comes from the listing."
+    },
+    "user_id": {
+      "type": "string",
+      "description": "ID of the user leaving the review (if authenticated)",
+      "_normalized": "Foreign key to users table. Optional - guests can leave reviews."
     },
     "rating": {
       "type": "number",
@@ -19,18 +25,6 @@
     "reviewer_name": {
       "type": "string",
       "description": "Name of the person leaving the review"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the company being reviewed"
-    },
-    "images": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "maxItems": 3,
-      "description": "URLs of up to 3 images uploaded with the review"
     }
   },
   "required": [

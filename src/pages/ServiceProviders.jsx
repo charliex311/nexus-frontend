@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
+import listingService from "@/services/listingService";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { 
@@ -25,11 +27,13 @@ export default function ServiceProviders() {
   useEffect(() => {
     const checkUser = async () => {
       try {
-        const userData = await base44.auth.me();
-        setUser(userData);
+        const response = await authService.me();
+        if (response.success && response.data) {
+          setUser(response.data);
+        }
         
         // Check if user already has a listing
-        const listings = await base44.entities.Listing.filter({ created_by: userData.email });
+        const listings = await listingService.filter({});
         setHasListing(listings.length > 0);
       } catch (error) {
         console.log("User not logged in");
@@ -40,7 +44,7 @@ export default function ServiceProviders() {
 
   const handleGetStarted = () => {
     if (!user) {
-      base44.auth.redirectToLogin(createPageUrl("ServiceProviders"));
+      window.location.href = '/Login';
     } else if (hasListing) {
       navigate(createPageUrl("ProfileManagement"));
     } else {
@@ -417,7 +421,7 @@ export default function ServiceProviders() {
           <Button
             onClick={() => {
               if (!user) {
-                base44.auth.redirectToLogin(createPageUrl("ProfileManagement"));
+                window.location.href = '/Login';
               } else {
                 navigate(createPageUrl("ProfileManagement"));
               }

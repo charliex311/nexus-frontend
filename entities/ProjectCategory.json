@@ -1,0 +1,19 @@
+{
+  "name": "ProjectCategory",
+  "type": "object",
+  "description": "Normalized table for project categories",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the project"
+    },
+    "category": {
+      "type": "string",
+      "description": "Category relevant to this project"
+    }
+  },
+  "required": [
+    "project_id",
+    "category"
+  ]
+}

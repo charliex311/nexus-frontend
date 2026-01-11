@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { fileUploadService } from "@/services/integrations";
+import { listingAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -42,14 +43,15 @@ export default function ManageAutoDealers() {
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
+      const response = await listingAPI.list();
+      const listings = response.data || response;
       return listings.find(l => l.id === listingId);
     },
     enabled: !!listingId,
   });
 
   const updateListingMutation = useMutation({
-    mutationFn: (data) => base44.entities.Listing.update(listingId, data),
+    mutationFn: (data) => listingAPI.update(listingId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['listing', listingId] });
       setShowAddVehicle(false);
@@ -82,13 +84,17 @@ export default function ManageAutoDealers() {
     if (files.length === 0) return;
 
     setUploadingImages(true);
-    const uploadPromises = files.map(async (file) => {
-      const result = await base44.integrations.Core.UploadFile({ file });
-      return result.file_url;
-    });
+    try {
+      const uploadPromises = files.map(async (file) => {
+        const result = await fileUploadService.uploadPublic(file);
+        return result.file_url;
+      });
 
-    const newImageUrls = await Promise.all(uploadPromises);
-    setVehicleData({ ...vehicleData, images: [...vehicleData.images, ...newImageUrls] });
+      const newImageUrls = await Promise.all(uploadPromises);
+      setVehicleData({ ...vehicleData, images: [...vehicleData.images, ...newImageUrls] });
+    } catch (error) {
+      alert('Failed to upload images. Please try again.');
+    }
     setUploadingImages(false);
   };
 

@@ -4,23 +4,18 @@
   "properties": {
     "listing_id": {
       "type": "string",
-      "description": "ID of the business"
+      "description": "ID of the business",
+      "_normalized": "Foreign key to listings table. Company name comes from listing."
     },
     "customer_id": {
       "type": "string",
-      "description": "ID of the customer"
+      "description": "ID of the customer",
+      "_normalized": "Foreign key to customers table. Customer name comes from customer."
     },
     "lead_id": {
       "type": "string",
-      "description": "Associated lead ID"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the business"
-    },
-    "customer_name": {
-      "type": "string",
-      "description": "Name of the customer"
+      "description": "Associated lead ID",
+      "_normalized": "Foreign key to leads table. Optional."
     },
     "service_description": {
       "type": "string",

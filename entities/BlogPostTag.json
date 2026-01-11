@@ -1,0 +1,19 @@
+{
+  "name": "BlogPostTag",
+  "type": "object",
+  "description": "Normalized table for blog post tags",
+  "properties": {
+    "blog_post_id": {
+      "type": "string",
+      "description": "ID of the blog post"
+    },
+    "tag": {
+      "type": "string",
+      "description": "Tag name"
+    }
+  },
+  "required": [
+    "blog_post_id",
+    "tag"
+  ]
+}

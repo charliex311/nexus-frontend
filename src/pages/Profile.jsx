@@ -3,11 +3,15 @@ import { base44 } from "@/components/localBase44";
 import { useQuery } from "@tanstack/react-query";
 import { User, Mail, Calendar, Shield, Loader2 } from "lucide-react";
 import { format } from "date-fns";
+import { authService } from "@/services/auth";
 
 export default function Profile() {
   const { data: user, isLoading } = useQuery({
     queryKey: ['current-user'],
-    queryFn: () => base44.auth.me(),
+    queryFn: async () => {
+      const response = await authService.me();
+      return response.success ? response.data : null;
+    },
   });
 
   if (isLoading) {

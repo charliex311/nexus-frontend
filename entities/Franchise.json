@@ -4,11 +4,8 @@
   "properties": {
     "listing_id": {
       "type": "string",
-      "description": "ID of the business offering franchise"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the company"
+      "description": "ID of the business offering franchise",
+      "_normalized": "Foreign key to listings table. Company name comes from the listing."
     },
     "franchise_description": {
       "type": "string",
@@ -79,7 +76,6 @@
   },
   "required": [
     "listing_id",
-    "company_name",
     "franchise_description"
   ]
 }

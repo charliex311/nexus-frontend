@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { fileUploadService } from "@/services/integrations";
+import { listingAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -139,7 +140,8 @@ export default function ManageShop() {
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
+      const response = await listingAPI.list();
+      const listings = response.data || response;
       const found = listings.find(l => l.id === listingId);
       if (found) {
         const shopData = found.business_details?.shop || {};
@@ -161,7 +163,7 @@ export default function ManageShop() {
 
   const updateListingMutation = useMutation({
     mutationFn: async (data) => {
-      return await base44.entities.Listing.update(listingId, data);
+      return await listingAPI.update(listingId, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['listing', listingId] });
@@ -181,17 +183,20 @@ export default function ManageShop() {
     const filesToUpload = files.slice(0, remainingSlots);
 
     setUploadingImage(true);
+    try {
+      const uploadPromises = filesToUpload.map(async (file) => {
+        const result = await fileUploadService.uploadPublic(file);
+        return result.file_url;
+      });
 
-    const uploadPromises = filesToUpload.map(async (file) => {
-      const result = await base44.integrations.Core.UploadFile({ file });
-      return result.file_url;
-    });
-
-    const newImageUrls = await Promise.all(uploadPromises);
-    setFormData({
-      ...formData,
-      shop_images: [...formData.shop_images, ...newImageUrls]
-    });
+      const newImageUrls = await Promise.all(uploadPromises);
+      setFormData({
+        ...formData,
+        shop_images: [...formData.shop_images, ...newImageUrls]
+      });
+    } catch (error) {
+      alert('Failed to upload images. Please try again.');
+    }
     setUploadingImage(false);
   };
 
@@ -207,8 +212,12 @@ export default function ManageShop() {
     if (!file) return;
 
     setUploadingImage(true);
-    const result = await base44.integrations.Core.UploadFile({ file });
-    setNewProduct({ ...newProduct, image: result.file_url });
+    try {
+      const result = await fileUploadService.uploadPublic(file);
+      setNewProduct({ ...newProduct, image: result.file_url });
+    } catch (error) {
+      alert('Failed to upload image. Please try again.');
+    }
     setUploadingImage(false);
   };
 

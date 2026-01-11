@@ -1,0 +1,27 @@
+{
+  "name": "ServiceCardMaterial",
+  "type": "object",
+  "description": "Normalized table for materials used in service cards",
+  "properties": {
+    "service_card_id": {
+      "type": "string",
+      "description": "ID of the service card"
+    },
+    "material_name": {
+      "type": "string",
+      "description": "Name of the material"
+    },
+    "quantity": {
+      "type": "string",
+      "description": "Quantity of material used"
+    },
+    "cost": {
+      "type": "number",
+      "description": "Cost of the material"
+    }
+  },
+  "required": [
+    "service_card_id",
+    "material_name"
+  ]
+}

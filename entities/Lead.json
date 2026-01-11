@@ -4,11 +4,8 @@
   "properties": {
     "listing_id": {
       "type": "string",
-      "description": "ID of the business receiving the lead"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the company"
+      "description": "ID of the business receiving the lead",
+      "_normalized": "Foreign key to listings table. Company name comes from the listing."
     },
     "customer_name": {
       "type": "string",
@@ -49,13 +46,6 @@
     "selected_provider_id": {
       "type": "string",
       "description": "ID of provider selected by customer"
-    },
-    "available_providers": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "List of provider IDs shown to customer"
     },
     "status": {
       "type": "string",
@@ -125,7 +115,6 @@
   },
   "required": [
     "listing_id",
-    "company_name",
     "customer_name",
     "customer_email",
     "service_type",

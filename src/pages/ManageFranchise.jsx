@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { fileUploadService } from "@/services/integrations";
+import { listingAPI, franchiseAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -43,7 +44,8 @@ export default function ManageFranchise() {
   const { data: listing, isLoading: listingLoading } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
+      const response = await listingAPI.list();
+      const listings = response.data || response;
       return listings.find(l => l.id === listingId);
     },
     enabled: !!listingId,
@@ -53,7 +55,8 @@ export default function ManageFranchise() {
     queryKey: ['franchise', listingId],
     queryFn: async () => {
       if (!listingId) return null;
-      const franchises = await base44.entities.Franchise.filter({ listing_id: listingId });
+      const response = await franchiseAPI.filter({ listing_id: listingId });
+      const franchises = response.data || response;
       const found = franchises[0];
       if (found) {
         console.log('Loaded franchise data:', found);
@@ -85,11 +88,11 @@ export default function ManageFranchise() {
     mutationFn: async (data) => {
       console.log('Saving franchise data:', data);
       if (franchise) {
-        const result = await base44.entities.Franchise.update(franchise.id, data);
+        const result = await franchiseAPI.update(franchise.id, data);
         console.log('Update result:', result);
         return result;
       } else {
-        const result = await base44.entities.Franchise.create(data);
+        const result = await franchiseAPI.create(data);
         console.log('Create result:', result);
         return result;
       }
@@ -115,8 +118,12 @@ export default function ManageFranchise() {
     if (!file) return;
 
     setUploading(true);
-    const result = await base44.integrations.Core.UploadFile({ file });
-    setFormData({ ...formData, brochure_url: result.file_url });
+    try {
+      const result = await fileUploadService.uploadPublic(file);
+      setFormData({ ...formData, brochure_url: result.file_url });
+    } catch (error) {
+      alert('Failed to upload file. Please try again.');
+    }
     setUploading(false);
   };
 

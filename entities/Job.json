@@ -4,11 +4,8 @@
   "properties": {
     "listing_id": {
       "type": "string",
-      "description": "ID of the business posting the job"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the company"
+      "description": "ID of the business posting the job",
+      "_normalized": "Foreign key to listings table. Company name comes from the listing."
     },
     "job_title": {
       "type": "string",
@@ -72,7 +69,6 @@
   },
   "required": [
     "listing_id",
-    "company_name",
     "job_title",
     "description"
   ]

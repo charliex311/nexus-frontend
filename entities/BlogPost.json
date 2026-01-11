@@ -2,6 +2,16 @@
   "name": "BlogPost",
   "type": "object",
   "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "ID of the user who authored the post",
+      "_normalized": "Foreign key to users table. Author name comes from user."
+    },
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the listing/company if post is authored by a business",
+      "_normalized": "Foreign key to listings table. Optional - for business-authored posts. Company name comes from listing."
+    },
     "title": {
       "type": "string",
       "description": "Title of the blog post"
@@ -18,24 +28,9 @@
       "type": "string",
       "description": "URL to featured image"
     },
-    "author_company": {
-      "type": "string",
-      "description": "Name of the company that authored the post"
-    },
-    "author_name": {
-      "type": "string",
-      "description": "Name of the author"
-    },
     "category": {
       "type": "string",
       "description": "Blog post category"
-    },
-    "tags": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Tags for the blog post"
     },
     "published": {
       "type": "boolean",
@@ -49,6 +44,7 @@
     }
   },
   "required": [
+    "user_id",
     "title",
     "content"
   ]

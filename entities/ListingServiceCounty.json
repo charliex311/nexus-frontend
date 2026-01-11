@@ -1,0 +1,23 @@
+{
+  "name": "ListingServiceCounty",
+  "type": "object",
+  "description": "Normalized table for counties serviced by a listing",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the listing"
+    },
+    "county": {
+      "type": "string",
+      "description": "County name"
+    },
+    "state": {
+      "type": "string",
+      "description": "State abbreviation"
+    }
+  },
+  "required": [
+    "listing_id",
+    "county"
+  ]
+}

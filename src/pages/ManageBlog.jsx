@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
+import { fileUploadService } from "@/services/integrations";
+import { listingAPI, blogPostAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -60,7 +62,7 @@ export default function ManageBlog() {
     setListingId(id);
     
     const loadUser = async () => {
-      const userData = await base44.auth.me();
+      const userData = await authService.me();
       setUser(userData);
     };
     loadUser();
@@ -69,7 +71,8 @@ export default function ManageBlog() {
   const { data: listingData, isLoading: listingLoading } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
+      const response = await listingAPI.list();
+      const listings = response.data || response;
       const found = listings.find(l => l.id === listingId);
       setListing(found);
       return found;
@@ -81,14 +84,15 @@ export default function ManageBlog() {
     queryKey: ['blog-posts', listing?.company_name],
     queryFn: async () => {
       if (!listing?.company_name) return [];
-      return await base44.entities.BlogPost.filter({ author_company: listing.company_name }, '-created_date');
+      const response = await blogPostAPI.filter({ author_company: listing.company_name }, '-created_date');
+      return response.data || response;
     },
     enabled: !!listing?.company_name,
     initialData: [],
   });
 
   const createPostMutation = useMutation({
-    mutationFn: (data) => base44.entities.BlogPost.create(data),
+    mutationFn: (data) => blogPostAPI.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['blog-posts'] });
       setFormData({
@@ -105,7 +109,7 @@ export default function ManageBlog() {
   });
 
   const deletePostMutation = useMutation({
-    mutationFn: (postId) => base44.entities.BlogPost.delete(postId),
+    mutationFn: (postId) => blogPostAPI.delete(postId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['blog-posts'] });
       setDeleteDialogOpen(false);
@@ -118,8 +122,12 @@ export default function ManageBlog() {
     if (!file) return;
 
     setUploading(true);
-    const result = await base44.integrations.Core.UploadFile({ file });
-    setFormData({ ...formData, featured_image: result.file_url });
+    try {
+      const result = await fileUploadService.uploadPublic(file);
+      setFormData({ ...formData, featured_image: result.file_url });
+    } catch (error) {
+      alert('Failed to upload image. Please try again.');
+    }
     setUploading(false);
   };
 

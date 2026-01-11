@@ -1,0 +1,24 @@
+{
+  "name": "LeadProvider",
+  "type": "object",
+  "description": "Normalized table for tracking available providers shown to customer for each lead",
+  "properties": {
+    "lead_id": {
+      "type": "string",
+      "description": "ID of the lead"
+    },
+    "provider_id": {
+      "type": "string",
+      "description": "ID of the provider (listing) shown to customer"
+    },
+    "display_order": {
+      "type": "number",
+      "default": 0,
+      "description": "Order in which provider was displayed to customer"
+    }
+  },
+  "required": [
+    "lead_id",
+    "provider_id"
+  ]
+}

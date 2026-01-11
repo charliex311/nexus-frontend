@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { fileUploadService } from "@/services/integrations";
+import { listingAPI, couponAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -40,7 +41,8 @@ export default function ManageCoupons() {
   const { data: listing, isLoading: listingLoading } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
+      const response = await listingAPI.list();
+      const listings = response.data || response;
       return listings.find(l => l.id === listingId);
     },
     enabled: !!listingId,
@@ -50,14 +52,15 @@ export default function ManageCoupons() {
     queryKey: ['coupons', listingId],
     queryFn: async () => {
       if (!listingId) return [];
-      return await base44.entities.Coupon.filter({ listing_id: listingId }, '-created_date');
+      const response = await couponAPI.filter({ listing_id: listingId }, '-created_date');
+      return response.data || response;
     },
     enabled: !!listingId,
     initialData: [],
   });
 
   const createCouponMutation = useMutation({
-    mutationFn: (data) => base44.entities.Coupon.create(data),
+    mutationFn: (data) => couponAPI.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['coupons', listingId] });
       resetForm();
@@ -65,7 +68,7 @@ export default function ManageCoupons() {
   });
 
   const updateCouponMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Coupon.update(id, data),
+    mutationFn: ({ id, data }) => couponAPI.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['coupons', listingId] });
       resetForm();
@@ -73,7 +76,7 @@ export default function ManageCoupons() {
   });
 
   const deleteCouponMutation = useMutation({
-    mutationFn: (id) => base44.entities.Coupon.delete(id),
+    mutationFn: (id) => couponAPI.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['coupons', listingId] });
     },
@@ -128,8 +131,12 @@ export default function ManageCoupons() {
     if (!file) return;
 
     setUploading(true);
-    const result = await base44.integrations.Core.UploadFile({ file });
-    setFormData({ ...formData, image_url: result.file_url });
+    try {
+      const result = await fileUploadService.uploadPublic(file);
+      setFormData({ ...formData, image_url: result.file_url });
+    } catch (error) {
+      alert('Failed to upload image. Please try again.');
+    }
     setUploading(false);
   };
 

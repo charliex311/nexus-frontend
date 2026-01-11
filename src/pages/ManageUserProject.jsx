@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -58,9 +59,11 @@ export default function ManageUserProject() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const userData = await base44.auth.me();
-        console.log('ManageUserProject - User loaded:', userData);
-        setUser(userData);
+        const response = await authService.me();
+        if (response.success && response.data) {
+          console.log('ManageUserProject - User loaded:', response.data);
+          setUser(response.data);
+        }
       } catch (error) {
         console.error('ManageUserProject - Error loading user:', error);
       } finally {
@@ -269,7 +272,7 @@ export default function ManageUserProject() {
   // If user not loaded, redirect to login
   if (!user) {
     console.log('ManageUserProject - No user, redirecting to login...');
-    base44.auth.redirectToLogin();
+    window.location.href = '/Login';
     return null;
   }
 

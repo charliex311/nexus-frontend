@@ -26,34 +26,6 @@
       "type": "string",
       "description": "Featured image for the project"
     },
-    "steps": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Step-by-step guide to get started"
-    },
-    "business_types": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Relevant business types from directory"
-    },
-    "categories": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Relevant business categories"
-    },
-    "suggested_services": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Suggested products and services needed"
-    },
     "local_tips": {
       "type": "string",
       "description": "Region-friendly tips and resources"
@@ -83,8 +55,6 @@
   },
   "required": [
     "title",
-    "description",
-    "business_types",
-    "categories"
+    "description"
   ]
 }

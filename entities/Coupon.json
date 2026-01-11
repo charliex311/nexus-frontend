@@ -4,11 +4,8 @@
   "properties": {
     "listing_id": {
       "type": "string",
-      "description": "ID of the listing offering the coupon"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the company offering the coupon"
+      "description": "ID of the listing offering the coupon",
+      "_normalized": "Foreign key to listings table. Company name comes from the listing."
     },
     "title": {
       "type": "string",
@@ -70,7 +67,6 @@
   },
   "required": [
     "listing_id",
-    "company_name",
     "title",
     "discount_type",
     "discount_value"

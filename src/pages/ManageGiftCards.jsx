@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { fileUploadService } from "@/services/integrations";
+import { listingAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -56,7 +57,8 @@ export default function ManageGiftCards() {
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
+      const response = await listingAPI.list();
+      const listings = response.data || response;
       const found = listings.find(l => l.id === listingId);
       if (found?.business_details?.gift_cards) {
         setGiftCards(found.business_details.gift_cards || []);
@@ -67,7 +69,7 @@ export default function ManageGiftCards() {
   });
 
   const updateListingMutation = useMutation({
-    mutationFn: (data) => base44.entities.Listing.update(listingId, data),
+    mutationFn: (data) => listingAPI.update(listingId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['listing', listingId] });
       setShowSuccessMessage(true);
@@ -101,7 +103,7 @@ export default function ManageGiftCards() {
 
     setUploading(true);
     try {
-      const result = await base44.integrations.Core.UploadFile({ file });
+      const result = await fileUploadService.uploadPublic(file);
       setCardForm({ ...cardForm, design_image_url: result.file_url });
     } catch (error) {
       alert('Failed to upload image');

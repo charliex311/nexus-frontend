@@ -1,12 +1,14 @@
 import React, { useState } from "react";
-import { base44 } from "@/components/localBase44";
+import listingService from "@/services/listingService";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { ArrowLeft, Building2, Loader2, CheckCircle } from "lucide-react"; // Added CheckCircle
+import { validateListingData, autoFixWebsiteURL } from "@/utils/listingValidation";
+import { ArrowLeft, Building2, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
 
 const BUSINESS_TYPES_WITH_SERVICES = {
   "Web Development & Design": [
@@ -288,6 +290,7 @@ const DIRECTORY_TYPES = [
 
 export default function CreateListing() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [formData, setFormData] = useState({
     directory_type: "business",
     business_type: "",
@@ -301,30 +304,48 @@ export default function CreateListing() {
     city: "",
     state: "",
     country: "USA",
-    is_service_provider: false, // New field
-    ein: "", // New field
-    certified_provider: false // New field
+    is_service_provider: false,
+    ein: "",
   });
 
   const createListingMutation = useMutation({
-    mutationFn: (data) => {
-      // Set certified_provider based on country, EIN, and is_service_provider
-      const finalData = {
-        ...data,
-        certified_provider: data.country === "USA" && !!data.ein && data.is_service_provider
-      };
-      return base44.entities.Listing.create(finalData);
+    mutationFn: async (data) => {
+      return await listingService.create(data);
     },
-    onSuccess: (listing) => {
-      navigate(createPageUrl(`ManageListing?id=${listing.id}`));
+    onSuccess: (response) => {
+      toast({
+        title: "Success!",
+        description: "Your listing has been created successfully.",
+      });
+      navigate(createPageUrl(`ListingDetail?id=${response.data.id}`));
+    },
+    onError: (error) => {
+      // Handle validation errors
+      if (error.errors) {
+        const errorMessages = Object.entries(error.errors)
+          .map(([field, messages]) => `${field}: ${messages.join(', ')}`)
+          .join('\n');
+        
+        toast({
+          title: "Validation Error",
+          description: errorMessages,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: error.message || "Failed to create listing. Please try again.",
+          variant: "destructive",
+        });
+      }
     },
   });
 
   const handleWebsiteBlur = (e) => {
-    let value = e.target.value.trim();
-    if (value && !value.startsWith('http://') && !value.startsWith('https://')) {
-      value = 'https://' + value;
-      setFormData({ ...formData, website: value });
+    const value = e.target.value.trim();
+    if (value) {
+      const fixedUrl = autoFixWebsiteURL(value);
+      setFormData({ ...formData, website: fixedUrl });
     }
   };
 
@@ -338,6 +359,22 @@ export default function CreateListing() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    
+    // Frontend validation
+    const validation = validateListingData(formData);
+    if (!validation.isValid) {
+      const errorMessages = Object.entries(validation.errors)
+        .map(([field, messages]) => `${field}: ${messages.join(', ')}`)
+        .join('\n');
+      
+      toast({
+        title: "Validation Error",
+        description: errorMessages,
+        variant: "destructive",
+      });
+      return;
+    }
+    
     createListingMutation.mutate(formData);
   };
 

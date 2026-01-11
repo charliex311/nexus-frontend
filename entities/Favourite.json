@@ -2,25 +2,19 @@
   "name": "Favorite",
   "type": "object",
   "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "ID of the user who favorited",
+      "_normalized": "Foreign key to users table"
+    },
     "listing_id": {
       "type": "string",
-      "description": "ID of the listing being favorited"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the company being favorited"
-    },
-    "category": {
-      "type": "string",
-      "description": "Category of the business"
-    },
-    "logo_url": {
-      "type": "string",
-      "description": "Logo of the business"
+      "description": "ID of the listing being favorited",
+      "_normalized": "Foreign key to listings table. Company name, category, and logo come from the listing."
     }
   },
   "required": [
-    "listing_id",
-    "company_name"
+    "user_id",
+    "listing_id"
   ]
 }

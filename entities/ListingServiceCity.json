@@ -1,0 +1,23 @@
+{
+  "name": "ListingServiceCity",
+  "type": "object",
+  "description": "Normalized table for cities serviced by a listing",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the listing"
+    },
+    "city": {
+      "type": "string",
+      "description": "City name"
+    },
+    "state": {
+      "type": "string",
+      "description": "State abbreviation"
+    }
+  },
+  "required": [
+    "listing_id",
+    "city"
+  ]
+}

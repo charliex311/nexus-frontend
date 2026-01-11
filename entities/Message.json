@@ -4,11 +4,8 @@
   "properties": {
     "listing_id": {
       "type": "string",
-      "description": "ID of the listing/business receiving the message"
-    },
-    "company_name": {
-      "type": "string",
-      "description": "Name of the company receiving the message"
+      "description": "ID of the listing/business receiving the message",
+      "_normalized": "Foreign key to listings table. Company name comes from the listing."
     },
     "sender_name": {
       "type": "string",
@@ -43,7 +40,6 @@
   },
   "required": [
     "listing_id",
-    "company_name",
     "sender_name",
     "sender_email",
     "message"

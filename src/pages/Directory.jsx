@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import listingService from "@/services/listingService";
+import { authService } from "@/services/auth";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Newspaper, Calendar, User, ArrowRight, Heart, Tag, Briefcase, Search, Building2 } from "lucide-react";
+import { Loader2, Newspaper, Calendar, User, ArrowRight, Heart, Tag, Briefcase, Search, Building2, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
@@ -49,8 +50,10 @@ export default function Directory() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const userData = await base44.auth.me();
-        setUser(userData);
+        const userData = await authService.me();
+        if (userData.success && userData.data) {
+          setUser(userData.data);
+        }
       } catch (error) {
         console.log("User not logged in");
       }
@@ -58,39 +61,45 @@ export default function Directory() {
     loadUser();
   }, []);
 
-  const { data: listings, isLoading } = useQuery({
-    queryKey: ['listings', selectedDirectory],
-    queryFn: () => base44.entities.Listing.filter({ directory_type: selectedDirectory }),
-    initialData: [],
-    enabled: selectedDirectory !== 'local'
+  // Fetch listings using real API
+  const { data: listingsResponse, isLoading, error: listingsError } = useQuery({
+    queryKey: ['listings', selectedDirectory, selectedCategory, state, city, searchQuery],
+    queryFn: async () => {
+      const query = { directory_type: selectedDirectory };
+      
+      if (selectedCategory !== 'all') query.category = selectedCategory;
+      if (state !== 'all') query.state = state;
+      if (city !== 'all') query.city = city;
+      if (searchQuery) query.search = searchQuery;
+      
+      return await listingService.filter(query, { sort: '-created_at', limit: 50, page: 1 });
+    },
+    enabled: selectedDirectory !== 'local',
+    retry: 2,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
-  const { data: posts, isLoading: postsLoading } = useQuery({
-    queryKey: ['blog-posts'],
-    queryFn: () => base44.entities.BlogPost.filter({ published: true }, '-published_date'),
-    initialData: [],
-    enabled: selectedDirectory === 'local'
+  const listings = listingsResponse?.data || [];
+
+  // Fetch blog posts for The Local directory
+  const { data: postsData, isLoading: postsLoading } = useQuery({
+    queryKey: ['blog-posts', selectedCategory, searchQuery],
+    queryFn: async () => {
+      // TODO: Replace with real blogPostAPI when available
+      return { data: [] }; // Return empty for now
+    },
+    enabled: selectedDirectory === 'local',
   });
+
+  const posts = postsData?.data || [];
+
+  // Listings are already filtered by the API, no need for client-side filtering
+  const filteredListings = listings;
 
   const handleDirectoryChange = (directory) => {
     setSelectedDirectory(directory);
-    setSelectedCategory("all");
-    setSearchQuery("");
+    setSelectedCategory("all"); // Reset category when changing directory
   };
-
-  const filteredListings = listings.filter(listing => {
-    const matchesCategory = selectedCategory === "all" || listing.category === selectedCategory;
-    const matchesSearch = !searchQuery || 
-      listing.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      listing.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      listing.category?.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesCountry = country === "all" || !listing.country || listing.country === country;
-    const matchesState = state === "all" || !listing.state || listing.state === state;
-    const matchesCity = city === "all" || !listing.city || listing.city === city;
-    
-    return matchesCategory && matchesSearch && matchesCountry && matchesState && matchesCity;
-  });
 
   const filteredPosts = posts.filter(post => {
     const matchesSearch = !searchQuery || 
@@ -437,6 +446,28 @@ export default function Directory() {
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <Loader2 className="w-8 h-8 animate-spin" style={{ color: directoryColor }} />
+            </div>
+          ) : listingsError ? (
+            <div className="bg-white rounded-lg md-elevation-2 p-12 text-center">
+              <div 
+                className="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center"
+                style={{ backgroundColor: '#f4433620' }}
+              >
+                <AlertCircle className="w-10 h-10" style={{ color: '#f44336' }} />
+              </div>
+              <h3 className="text-xl font-medium mb-2" style={{ color: 'var(--md-text-primary)' }}>
+                Unable to load listings
+              </h3>
+              <p className="mb-4" style={{ color: 'var(--md-text-secondary)' }}>
+                {listingsError.message || 'Please check your connection and try again'}
+              </p>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-6 py-2 rounded-full md-ripple md-elevation-2"
+                style={{ backgroundColor: directoryColor, color: 'white' }}
+              >
+                Try Again
+              </button>
             </div>
           ) : filteredListings.length > 0 ? (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

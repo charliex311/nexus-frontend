@@ -190,22 +190,62 @@ const createEntityHandler = (entityName) => ({
   schema: () => ({}) // Mock schema return
 });
 
-// Mock Base44 SDK
+// Import auth service for real authentication
+import { authService } from "@/services/auth";
+
+// Base44 SDK with real auth and mock entities
 export const base44 = {
   auth: {
     me: async () => {
-      // Simulate always logged in as demo user
-      return {
-        id: "user_1",
-        email: "demo@example.com",
-        full_name: "Demo User",
-        role: "admin"
-      };
+      // First check if we have a stored user
+      const storedUser = authService.getUser();
+      if (storedUser) {
+        return storedUser;
+      }
+      
+      // If we have a token, fetch user from API
+      if (authService.hasToken()) {
+        try {
+          const response = await authService.me();
+          if (response.success && response.data) {
+            return response.data;
+          }
+        } catch (error) {
+          console.error("Failed to fetch user:", error);
+        }
+      }
+      
+      // Return null if not authenticated
+      return null;
     },
-    updateMe: async (data) => { return data; },
-    logout: async () => { console.log("Mock logout"); window.location.reload(); },
-    redirectToLogin: async () => { console.log("Mock redirect to login"); },
-    isAuthenticated: async () => true
+    updateMe: async (data) => {
+      try {
+        const response = await authService.updateMe(data);
+        if (response.success && response.data) {
+          return response.data;
+        }
+        return data;
+      } catch (error) {
+        console.error("Failed to update user:", error);
+        return data;
+      }
+    },
+    logout: async () => {
+      await authService.logout();
+      window.location.href = '/Login';
+    },
+    redirectToLogin: async () => {
+      authService.redirectToLogin();
+    },
+    isAuthenticated: async () => {
+      return authService.hasToken();
+    },
+    login: async (credentials) => {
+      return await authService.login(credentials);
+    },
+    register: async (userData) => {
+      return await authService.register(userData);
+    }
   },
   
   entities: new Proxy({}, {

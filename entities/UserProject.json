@@ -2,9 +2,15 @@
   "name": "UserProject",
   "type": "object",
   "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "ID of the user who owns this project",
+      "_normalized": "Foreign key to users table. Customer name and email come from user."
+    },
     "project_id": {
       "type": "string",
-      "description": "ID of the base project template"
+      "description": "ID of the base project template",
+      "_normalized": "Foreign key to projects table. Project title and icon can come from template or be customized."
     },
     "project_title": {
       "type": "string",
@@ -14,53 +20,9 @@
       "type": "string",
       "description": "Icon/emoji for the project"
     },
-    "customer_name": {
-      "type": "string",
-      "description": "Name of the customer"
-    },
-    "customer_email": {
-      "type": "string",
-      "description": "Email of the customer"
-    },
     "notes": {
       "type": "string",
       "description": "Personal notes about the project"
-    },
-    "checklist": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "item": {
-            "type": "string"
-          },
-          "completed": {
-            "type": "boolean"
-          }
-        }
-      },
-      "description": "Checklist of items needed"
-    },
-    "saved_providers": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "listing_id": {
-            "type": "string"
-          },
-          "company_name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "logo_url": {
-            "type": "string"
-          }
-        }
-      },
-      "description": "Service providers saved for this project"
     },
     "status": {
       "type": "string",
@@ -95,16 +57,13 @@
     },
     "winning_bid_id": {
       "type": "string",
-      "description": "ID of the winning bid if awarded"
-    },
-    "awarded_to": {
-      "type": "string",
-      "description": "Company name of awarded provider"
+      "description": "ID of the winning bid if awarded",
+      "_normalized": "Foreign key to project_bids table. Awarded company name comes from the bid's listing."
     }
   },
   "required": [
+    "user_id",
     "project_id",
-    "project_title",
-    "customer_email"
+    "project_title"
   ]
 }

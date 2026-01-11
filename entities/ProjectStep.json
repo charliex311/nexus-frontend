@@ -1,0 +1,24 @@
+{
+  "name": "ProjectStep",
+  "type": "object",
+  "description": "Normalized table for project steps/guide",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the project"
+    },
+    "step_description": {
+      "type": "string",
+      "description": "Description of the step"
+    },
+    "step_order": {
+      "type": "number",
+      "default": 0,
+      "description": "Order of the step in the sequence"
+    }
+  },
+  "required": [
+    "project_id",
+    "step_description"
+  ]
+}

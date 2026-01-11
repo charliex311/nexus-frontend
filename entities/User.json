@@ -1,0 +1,52 @@
+{
+  "name": "User",
+  "type": "object",
+  "description": "Core user entity for authentication and profile",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "User's full name"
+    },
+    "email": {
+      "type": "string",
+      "description": "User's email address (unique)"
+    },
+    "password": {
+      "type": "string",
+      "description": "Hashed password"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "user",
+        "business_owner",
+        "admin"
+      ],
+      "default": "user",
+      "description": "User role"
+    },
+    "email_verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the email was verified"
+    },
+    "phone": {
+      "type": "string",
+      "description": "User's phone number"
+    },
+    "avatar": {
+      "type": "string",
+      "description": "URL to user's avatar image"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the user account is active"
+    }
+  },
+  "required": [
+    "name",
+    "email",
+    "password"
+  ]
+}

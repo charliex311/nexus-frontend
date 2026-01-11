@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Search, MapPin, Wrench, CheckCircle, Loader2, Filter, ArrowRight, DollarSign, Clock, Shield, Building, Phone, Mail, ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -116,13 +117,15 @@ export default function FindContractor() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const userData = await base44.auth.me();
-        setUser(userData);
-        setFormData(prevData => ({
-          ...prevData,
-          customer_name: userData.full_name || "",
-          customer_email: userData.email || ""
-        }));
+        const response = await authService.me();
+        if (response.success && response.data) {
+          setUser(response.data);
+          setFormData(prevData => ({
+            ...prevData,
+            customer_name: response.data.full_name || "",
+            customer_email: response.data.email || ""
+          }));
+        }
       } catch (error) {
         console.log("User not logged in");
       }
@@ -312,7 +315,7 @@ export default function FindContractor() {
     e.preventDefault();
     
     if (!user) {
-      base44.auth.redirectToLogin(window.location.href);
+      window.location.href = '/Login';
       return;
     }
     

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
+import listingService from "@/services/listingService";
 import { base44 } from "@/components/localBase44";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import {
   ArrowLeft,
@@ -195,22 +196,21 @@ const MANAGEMENT_SECTIONS = [
 
 export default function ManageListing() {
   const navigate = useNavigate();
-  const [listingId, setListingId] = useState(null);
+  const [searchParams] = useSearchParams();
+  const listingId = searchParams.get('id');
 
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const id = urlParams.get('id');
-    setListingId(id);
-  }, []);
-
-  const { data: listing, isLoading } = useQuery({
+  const { data: listingResponse, isLoading, error: listingError } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
-      return listings.find(l => l.id === listingId);
+      return await listingService.get(listingId);
     },
     enabled: !!listingId,
+    retry: 2,
+    refetchOnMount: 'always',
+    staleTime: 0,
   });
+
+  const listing = listingResponse?.data;
 
   const { data: messages, isLoading: messagesLoading } = useQuery({
     queryKey: ['messages', listingId],

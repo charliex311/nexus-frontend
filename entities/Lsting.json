@@ -2,6 +2,11 @@
   "name": "Listing",
   "type": "object",
   "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "ID of the user who owns this listing",
+      "_normalized": "Foreign key to users table."
+    },
     "company_name": {
       "type": "string",
       "description": "Name of the company or organization"
@@ -60,22 +65,6 @@
       "type": "string",
       "description": "URL to company logo"
     },
-    "images": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "maxItems": 3,
-      "description": "Gallery images (up to 3)"
-    },
-    "videos": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "maxItems": 3,
-      "description": "Video URLs (up to 3, max 30 seconds each)"
-    },
     "hours": {
       "type": "string",
       "description": "Business hours"
@@ -90,20 +79,6 @@
       "default": "local",
       "description": "Geographic service area"
     },
-    "service_counties": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "List of counties serviced"
-    },
-    "service_cities": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "List of cities serviced"
-    },
     "service_radius": {
       "type": "string",
       "description": "Service radius description"
@@ -112,89 +87,9 @@
       "type": "string",
       "description": "Additional service area notes"
     },
-    "services_offered": {
-      "type": "array",
-      "description": "List of services offered with name, price, and description"
-    },
     "pricing_info": {
       "type": "string",
       "description": "Pricing information"
-    },
-    "team_members": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          },
-          "bio": {
-            "type": "string"
-          },
-          "photo_url": {
-            "type": "string"
-          }
-        }
-      },
-      "description": "Team members information"
-    },
-    "social_media": {
-      "type": "object",
-      "properties": {
-        "facebook": {
-          "type": "string"
-        },
-        "instagram": {
-          "type": "string"
-        },
-        "twitter": {
-          "type": "string"
-        },
-        "linkedin": {
-          "type": "string"
-        },
-        "youtube": {
-          "type": "string"
-        },
-        "tiktok": {
-          "type": "string"
-        },
-        "pinterest": {
-          "type": "string"
-        },
-        "yelp": {
-          "type": "string"
-        }
-      },
-      "description": "Social media profile links"
-    },
-    "additional_locations": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "address": {
-            "type": "string"
-          },
-          "city": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          }
-        }
-      },
-      "description": "Additional business locations"
-    },
-    "business_details": {
-      "type": "object",
-      "description": "Type-specific business details based on business_type"
     },
     "verified": {
       "type": "boolean",
@@ -217,6 +112,7 @@
     }
   },
   "required": [
+    "user_id",
     "company_name",
     "directory_type",
     "category"

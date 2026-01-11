@@ -1,0 +1,35 @@
+{
+  "name": "ListingBusinessDetail",
+  "type": "object",
+  "description": "Normalized table for type-specific business details (key-value pairs)",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the listing"
+    },
+    "detail_key": {
+      "type": "string",
+      "description": "Detail field name (e.g., 'license_number', 'insurance_type')"
+    },
+    "detail_value": {
+      "type": "string",
+      "description": "Detail value"
+    },
+    "detail_type": {
+      "type": "string",
+      "enum": [
+        "text",
+        "number",
+        "boolean",
+        "date"
+      ],
+      "default": "text",
+      "description": "Data type of the detail"
+    }
+  },
+  "required": [
+    "listing_id",
+    "detail_key",
+    "detail_value"
+  ]
+}

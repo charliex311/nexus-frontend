@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
+import listingService from "@/services/listingService";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -40,11 +42,13 @@ export default function MyCustomers() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const userData = await base44.auth.me();
-        setUser(userData);
+        const response = await authService.me();
+        if (response.success && response.data) {
+          setUser(response.data);
         
-        const listings = await base44.entities.Listing.filter({ created_by: userData.email });
-        setMyBusinesses(listings);
+          const listings = await listingService.filter({});
+          setMyBusinesses(listings);
+        }
       } catch (error) {
         console.log("Error loading user");
       }
@@ -55,7 +59,7 @@ export default function MyCustomers() {
   const { data: listing, isLoading: listingLoading } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
+      const listings = await listingService.list();
       return listings.find(l => l.id === listingId);
     },
     enabled: !!listingId,

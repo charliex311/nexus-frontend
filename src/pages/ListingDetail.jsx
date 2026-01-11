@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { base44 } from "@/components/localBase44";
+import { authService } from "@/services/auth";
+import { fileUploadService } from "@/services/integrations";
+import listingService from "@/services/listingService";
+import { reviewAPI, favoriteAPI, couponAPI, blogPostAPI, jobAPI, franchiseAPI, userProjectAPI, messageAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -101,11 +104,11 @@ export default function ListingDetail() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const userData = await base44.auth.me();
+        const userData = await authService.me();
         setUser(userData);
         setMessageData(prevData => ({
           ...prevData,
-          sender_name: userData.full_name || "",
+          sender_name: userData.full_name || userData.name || "",
           sender_email: userData.email || ""
         }));
       } catch (error) {
@@ -115,21 +118,23 @@ export default function ListingDetail() {
     loadUser();
   }, []);
 
-  const { data: listing, isLoading } = useQuery({
+  const { data: listingResponse, isLoading, error: listingError } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
-      return listings.find(l => l.id === listingId);
+      return await listingService.get(listingId);
     },
     enabled: !!listingId,
+    retry: 2,
   });
+
+  const listing = listingResponse?.data;
 
   const { data: reviews, isLoading: reviewsLoading } = useQuery({
     queryKey: ['reviews', listingId],
     queryFn: async () => {
       if (!listingId) return [];
-      const allReviews = await base44.entities.Review.filter({ listing_id: listingId }, '-created_date');
-      return allReviews;
+      const response = await reviewAPI.filter({ listing_id: listingId }, '-created_date');
+      return response.data || response;
     },
     enabled: !!listingId,
     initialData: [],
@@ -139,7 +144,8 @@ export default function ListingDetail() {
     queryKey: ['favorites', user?.email],
     queryFn: async () => {
       if (!user?.email) return [];
-      return await base44.entities.Favorite.filter({ created_by: user.email });
+      const response = await favoriteAPI.filter({ created_by: user.email });
+      return response.data || response;
     },
     enabled: !!user?.email,
     initialData: [],
@@ -149,10 +155,11 @@ export default function ListingDetail() {
     queryKey: ['my-projects-for-save', user?.email],
     queryFn: async () => {
       if (!user?.email) return [];
-      return await base44.entities.UserProject.filter({
+      const response = await userProjectAPI.filter({
         customer_email: user.email,
         status: { $in: ['planning', 'active'] }
       }, '-created_date');
+      return response.data || response;
     },
     enabled: !!user?.email,
     initialData: [],
@@ -162,7 +169,8 @@ export default function ListingDetail() {
     queryKey: ['listing-coupons', listingId],
     queryFn: async () => {
       if (!listingId) return [];
-      return await base44.entities.Coupon.filter({ listing_id: listingId, active: true });
+      const response = await couponAPI.filter({ listing_id: listingId, active: true });
+      return response.data || response;
     },
     enabled: !!listingId,
     initialData: [],
@@ -172,10 +180,11 @@ export default function ListingDetail() {
     queryKey: ['listing-blog-posts', listing?.company_name],
     queryFn: async () => {
       if (!listing?.company_name) return [];
-      return await base44.entities.BlogPost.filter({
+      const response = await blogPostAPI.filter({
         author_company: listing.company_name,
         published: true
       }, '-published_date');
+      return response.data || response;
     },
     enabled: !!listing?.company_name,
     initialData: [],
@@ -185,10 +194,11 @@ export default function ListingDetail() {
     queryKey: ['listing-jobs-count', listingId],
     queryFn: async () => {
       if (!listingId) return [];
-      return await base44.entities.Job.filter({
+      const response = await jobAPI.filter({
         listing_id: listingId,
         active: true
       });
+      return response.data || response;
     },
     enabled: !!listingId,
     initialData: [],
@@ -200,10 +210,11 @@ export default function ListingDetail() {
     queryKey: ['listing-franchise-check', listingId],
     queryFn: async () => {
       if (!listingId) return [];
-      return await base44.entities.Franchise.filter({
+      const response = await franchiseAPI.filter({
         listing_id: listingId,
         active: true
       });
+      return response.data || response;
     },
     enabled: !!listingId,
     initialData: [],
@@ -228,10 +239,11 @@ export default function ListingDetail() {
     queryFn: async () => {
       if (!listing) return [];
 
-      let allListings = await base44.entities.Listing.filter({
+      let response = await listingAPI.filter({
         directory_type: listing.directory_type,
         category: listing.category
       });
+      let allListings = response.data || response;
 
       allListings = allListings.filter(l => l.id !== listingId);
 
@@ -239,9 +251,10 @@ export default function ListingDetail() {
         return allListings.slice(0, 3);
       }
 
-      const locationListings = await base44.entities.Listing.filter({
+      const locationResponse = await listingAPI.filter({
         directory_type: listing.directory_type
       });
+      const locationListings = locationResponse.data || locationResponse;
 
       const filtered = locationListings
         .filter(l => l.id !== listingId)
@@ -260,7 +273,7 @@ export default function ListingDetail() {
   });
 
   const createReviewMutation = useMutation({
-    mutationFn: (reviewData) => base44.entities.Review.create(reviewData),
+    mutationFn: (reviewData) => reviewAPI.create(reviewData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reviews', listingId] });
       setShowReviewForm(false);
@@ -272,21 +285,21 @@ export default function ListingDetail() {
   });
 
   const addFavoriteMutation = useMutation({
-    mutationFn: (data) => base44.entities.Favorite.create(data),
+    mutationFn: (data) => favoriteAPI.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
     },
   });
 
   const removeFavoriteMutation = useMutation({
-    mutationFn: (favoriteId) => base44.entities.Favorite.delete(favoriteId),
+    mutationFn: (favoriteId) => favoriteAPI.delete(favoriteId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
     },
   });
 
   const sendMessageMutation = useMutation({
-    mutationFn: (data) => base44.entities.Message.create(data),
+    mutationFn: (data) => messageAPI.create(data),
     onSuccess: () => {
       setShowMessageForm(false);
       setMessageData({
@@ -329,7 +342,7 @@ export default function ListingDetail() {
 
   const handleFavoriteClick = () => {
     if (!user) {
-      base44.auth.redirectToLogin();
+      navigate(createPageUrl("Login"));
       return;
     }
 
@@ -362,14 +375,17 @@ export default function ListingDetail() {
     const filesToUpload = files.slice(0, remainingSlots);
 
     setUploadingImages(true);
+    try {
+      const uploadPromises = filesToUpload.map(async (file) => {
+        const result = await fileUploadService.uploadPublic(file);
+        return result.file_url;
+      });
 
-    const uploadPromises = filesToUpload.map(async (file) => {
-      const result = await base44.integrations.Core.UploadFile({ file });
-      return result.file_url;
-    });
-
-    const newImageUrls = await Promise.all(uploadPromises);
-    setUploadedImages([...uploadedImages, ...newImageUrls]);
+      const newImageUrls = await Promise.all(uploadPromises);
+      setUploadedImages([...uploadedImages, ...newImageUrls]);
+    } catch (error) {
+      alert('Failed to upload images. Please try again.');
+    }
     setUploadingImages(false);
   };
 
@@ -424,7 +440,7 @@ export default function ListingDetail() {
 
   const handleAddToProjectClick = () => {
     if (!user) {
-      base44.auth.redirectToLogin();
+      navigate(createPageUrl("Login"));
       return;
     }
 
@@ -444,6 +460,27 @@ export default function ListingDetail() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--md-primary)' }} />
+      </div>
+    );
+  }
+
+  if (listingError) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen p-8">
+        <div className="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center"
+          style={{ backgroundColor: '#f4433620' }}>
+          <Info className="w-10 h-10" style={{ color: '#f44336' }} />
+        </div>
+        <h2 className="text-2xl font-medium mb-2" style={{ color: 'var(--md-text-primary)' }}>
+          Unable to load listing
+        </h2>
+        <p className="text-center mb-6" style={{ color: 'var(--md-text-secondary)' }}>
+          {listingError.message || 'This listing may not exist or there was an error loading it'}
+        </p>
+        <Button onClick={() => navigate(createPageUrl("Directory"))}>
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Directory
+        </Button>
       </div>
     );
   }

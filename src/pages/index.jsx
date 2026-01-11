@@ -1,5 +1,9 @@
 import Layout from "./Layout.jsx";
 
+import Login from "./Login";
+
+import Signup from "./Signup";
+
 import Directory from "./Directory";
 
 import ListingDetail from "./ListingDetail";
@@ -78,6 +82,8 @@ import MyCustomers from "./MyCustomers";
 
 import MyContractors from "./MyContractors";
 
+import MyListings from "./MyListings";
+
 import Projects from "./Projects";
 
 import ProjectDetail from "./ProjectDetail";
@@ -142,9 +148,15 @@ import MyPersonalAffiliate from "./MyPersonalAffiliate";
 
 import MyPersonalProfile from "./MyPersonalProfile";
 
+import ProfileSettings from "./ProfileSettings";
+
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 
 const PAGES = {
+    
+    Login: Login,
+    
+    Signup: Signup,
     
     Directory: Directory,
     
@@ -224,6 +236,8 @@ const PAGES = {
     
     MyContractors: MyContractors,
     
+    MyListings: MyListings,
+    
     Projects: Projects,
     
     ProjectDetail: ProjectDetail,
@@ -288,6 +302,8 @@ const PAGES = {
     
     MyPersonalProfile: MyPersonalProfile,
     
+    ProfileSettings: ProfileSettings,
+    
 }
 
 function _getCurrentPage(url) {
@@ -307,6 +323,19 @@ function _getCurrentPage(url) {
 function PagesContent() {
     const location = useLocation();
     const currentPage = _getCurrentPage(location.pathname);
+    
+    // Pages that should render without Layout (Auth pages)
+    const authPages = ['/Login', '/Signup', '/login', '/signup'];
+    const isAuthPage = authPages.includes(location.pathname);
+    
+    if (isAuthPage) {
+        return (
+            <Routes>
+                <Route path="/Login" element={<Login />} />
+                <Route path="/Signup" element={<Signup />} />
+            </Routes>
+        );
+    }
     
     return (
         <Layout currentPageName={currentPage}>
@@ -393,6 +422,8 @@ function PagesContent() {
                 
                 <Route path="/MyContractors" element={<MyContractors />} />
                 
+                <Route path="/MyListings" element={<MyListings />} />
+                
                 <Route path="/Projects" element={<Projects />} />
                 
                 <Route path="/ProjectDetail" element={<ProjectDetail />} />
@@ -456,6 +487,8 @@ function PagesContent() {
                 <Route path="/MyPersonalAffiliate" element={<MyPersonalAffiliate />} />
                 
                 <Route path="/MyPersonalProfile" element={<MyPersonalProfile />} />
+                
+                <Route path="/ProfileSettings" element={<ProfileSettings />} />
                 
             </Routes>
         </Layout>

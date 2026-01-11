@@ -1,0 +1,34 @@
+{
+  "name": "ListingSocialMedia",
+  "type": "object",
+  "description": "Normalized table for listing social media profiles",
+  "properties": {
+    "listing_id": {
+      "type": "string",
+      "description": "ID of the listing"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "facebook",
+        "instagram",
+        "twitter",
+        "linkedin",
+        "youtube",
+        "tiktok",
+        "pinterest",
+        "yelp"
+      ],
+      "description": "Social media platform name"
+    },
+    "url": {
+      "type": "string",
+      "description": "URL to the social media profile"
+    }
+  },
+  "required": [
+    "listing_id",
+    "platform",
+    "url"
+  ]
+}

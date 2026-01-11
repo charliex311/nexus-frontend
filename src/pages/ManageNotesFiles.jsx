@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/components/localBase44";
+import { fileUploadService } from "@/services/integrations";
+import { listingAPI } from "@/utils/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -43,8 +44,8 @@ export default function ManageNotesFiles() {
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', listingId],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.list();
-      const found = listings.find(l => l.id === listingId);
+      const response = await listingAPI.get(listingId);
+      const found = response.data || response;
       if (found?.business_details) {
         setNotes(found.business_details.notes || []);
         setFiles(found.business_details.files || []);
@@ -56,7 +57,7 @@ export default function ManageNotesFiles() {
   });
 
   const updateListingMutation = useMutation({
-    mutationFn: (data) => base44.entities.Listing.update(listingId, data),
+    mutationFn: (data) => listingAPI.update(listingId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['listing', listingId] });
       setShowSuccessMessage(true);
@@ -117,14 +118,14 @@ export default function ManageNotesFiles() {
 
     setUploading(true);
     try {
-      const result = await base44.integrations.Core.UploadPrivateFile({ file });
+      const result = await fileUploadService.uploadPrivate(file);
       
       const fileToAdd = {
-        id: `file-${Date.now()}`,
+        id: result.file_id || `file-${Date.now()}`,
         name: file.name,
         size: file.size,
         size_gb: fileSizeGB,
-        file_uri: result.file_uri,
+        file_id: result.file_id,
         uploaded_date: new Date().toISOString()
       };
       
@@ -152,6 +153,16 @@ export default function ManageNotesFiles() {
     if (!window.confirm('Are you sure you want to delete this file?')) return;
     
     const fileToDelete = files.find(f => f.id === fileId);
+    
+    // Delete from server if it has a file_id
+    if (fileToDelete?.file_id) {
+      try {
+        await fileUploadService.deletePrivateFile(fileToDelete.file_id);
+      } catch (error) {
+        console.error('Failed to delete file from server:', error);
+      }
+    }
+    
     const updatedFiles = files.filter(file => file.id !== fileId);
     const updatedStorage = Math.max(0, storageUsed - (fileToDelete?.size_gb || 0));
     
@@ -169,11 +180,9 @@ export default function ManageNotesFiles() {
 
   const handleDownloadFile = async (file) => {
     try {
-      const result = await base44.integrations.Core.CreateFileSignedUrl({
-        file_uri: file.file_uri,
-        expires_in: 3600
-      });
-      window.open(result.signed_url, '_blank');
+      // Use file_id for the new API
+      const fileId = file.file_id || file.id;
+      await fileUploadService.downloadPrivateFile(fileId, 3600);
     } catch (error) {
       alert('Failed to download file. Please try again.');
     }
